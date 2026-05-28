@@ -1,0 +1,35 @@
+
+services:
+  kasm:
+    image: local/kasm:latest
+    privileged: false
+    shm_size: "1gb"
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BASE_IMAGE: kasmweb/core-ubuntu-noble:1.18.0
+    ports:
+      - "6901:6901"
+    environment:
+      KASM_USER: kasm_user
+      VNC_PW: kasm2026
+      LC_ALL: ko_KR.UTF-8
+    restart: unless-stopped
+    volumes:
+      - media_volume:/media
+    healthcheck:
+      test: ["CMD", "curl", "-f", "-k", "https://localhost:6901/api/health"]
+      interval: 30s      
+      timeout: 10s       
+      retries: 3          
+      start_period: 15s  
+
+volumes:
+  media_volume:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /media
+      # device: ${PWD}/volumes
